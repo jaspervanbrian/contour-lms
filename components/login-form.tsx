@@ -38,8 +38,15 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      // Update this route to redirect to an authenticated route. The user already has an active session.
-      router.push("/protected");
+
+      // Resolve role via our API so admins land on /admin and students on /dashboard
+      const meRes = await fetch("/api/me");
+      const meData = meRes.ok ? await meRes.json() : null;
+      const destination =
+        meData?.actor?.role === "admin" ? "/admin" : "/dashboard";
+
+      router.refresh();
+      router.push(destination);
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {
@@ -88,7 +95,11 @@ export function LoginForm({
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && (
+                <p className="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+                  {error}
+                </p>
+              )}
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? "Logging in..." : "Login"}
               </Button>
