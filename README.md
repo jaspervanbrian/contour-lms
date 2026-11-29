@@ -1,110 +1,162 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# Contour Mini-LMS
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+A full-stack lite Learning Management System for booking and managing student consultations, built with **Next.js 16 (App Router)**, **TypeScript**, **Supabase (`@supabase/supabase-js`, `@supabase/ssr`, PostgreSQL)**, **Zod v4**, and **shadcn/ui**.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+---
 
 ## Features
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+- **Authentication:** Sign up, login, and logout backed by Supabase Auth (`@supabase/ssr` HTTP-only JWT cookies), wrapped behind a provider-agnostic `AuthVerifier` interface.
+- **Role-Based Access Control (RBAC):** Defense-in-depth combining a strict-TypeScript, Pundit-inspired `Policy`/`Action` engine with PostgreSQL Row Level Security (RLS).
+- **Student Dashboard (`/dashboard`):**
+  - Book new consultations (`First Name`, `Last Name`, `Reason`, `Datetime`).
+  - View and filter personal consultations (`All` | `Scheduled` | `Completed` | `Cancelled`).
+  - Mark consultations as **Complete / Incomplete**.
+  - **Reschedule** upcoming (`scheduled`) consultations.
+  - **Cancel** consultations (soft-cancel preserving audit history).
+- **Admin View (`/admin`):**
+  - Read-only system-wide overview of all consultations across all students.
+  - Live search (by student name, account email, or reason) and status filtering.
 
-## Demo
+---
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+## Local Setup Instructions
 
-## Deploy to Vercel
+### Prerequisites
+- [Docker](https://www.docker.com/) (Docker Desktop, OrbStack, or Colima) running locally
+- [Bun](https://bun.sh/) v1.1+ (or Node.js 20+ if using `npm`/`npx`)
 
-Vercel deployment will guide you through creating a Supabase account and project.
-
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
-
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
-
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
-
-## Clone and run locally
-
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
-
-2. Create a Next.js app using the Supabase Starter template npx command
-
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+### 1. Install dependencies
+```bash
+bun install
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+### 2. Start local Supabase & apply migrations + seed data
+```bash
+bunx supabase start
+bunx supabase db reset
+```
+`bunx supabase start` prints your local **Project URL** and **Publishable Key** (you can also view them anytime via `bunx supabase status`).
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+### 3. Configure environment variables
+Create `.env.local` in the project root using the values from `bunx supabase status`:
+```env
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-local-publishable-key>
+```
 
-5. You can now run the Next.js local development server:
+### 4. Run the development server
+```bash
+bun dev
+```
+Open [http://localhost:3000](http://localhost:3000).
 
-   ```bash
-   npm run dev
-   ```
+> **Local Supabase Dev Tools:**
+> - **Supabase Studio:** `http://127.0.0.1:54323`
+> - **Mailpit (local emails):** `http://127.0.0.1:54324`
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+---
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+## Seeded Test Accounts
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+Running `bunx supabase db reset` executes `supabase/seed.sql`, provisioning the following accounts and 5 sample consultations across two students:
 
-## Feedback and issues
+| Role | Email | Password | Seeded Data |
+| --- | --- | --- | --- |
+| **Admin** | `admin@contour.edu.au` | `AdminPass123!` | Sees all 5 consultations across both students |
+| **Student** | `student@contour.edu.au` | `StudentPass123!` | 3 consultations (scheduled, completed, cancelled) |
+| **Student** | `alex.chen@contour.edu.au` | `StudentPass123!` | 2 consultations (scheduled, completed) |
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+New users who sign up through `/auth/sign-up` are automatically provisioned as `student` via the `on_auth_user_created` PostgreSQL trigger.
 
-## More Supabase examples
+---
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+## Verification Commands
+
+```bash
+bun test            # Run ConsultationPolicy unit tests
+bunx tsc --noEmit   # Strict TypeScript type-check
+bun run build       # Production Next.js build
+```
+
+---
+
+## Architecture Overview
+
+```text
+app/
+├── api/
+│   ├── me/route.ts                     # GET current Actor (id, email, role)
+│   ├── consultations/
+│   │   ├── route.ts                    # GET (own) & POST (create)
+│   │   └── [id]/route.ts               # PATCH (toggle_complete | reschedule | cancel)
+│   └── admin/
+│       └── consultations/route.ts      # GET all consultations (Admin-only)
+├── auth/                               # Login, sign-up, password reset flows
+├── dashboard/page.tsx                  # Student dashboard (Server guard + Client UI)
+├── admin/page.tsx                      # Admin read-only view (Policy guard + Client UI)
+└── page.tsx                            # Role-aware landing / redirect
+lib/
+├── database.types.ts                   # Auto-generated from Postgres via Supabase CLI
+├── supabase/
+│   ├── client.ts                       # Browser client
+│   ├── server.ts                       # Typed Server client (<Database>)
+│   └── proxy.ts                        # Session refresh + HTML redirect (exempts /api/*)
+└── server/
+    ├── auth/                           # Swappable AuthVerifier + SupabaseAuthVerifier
+    ├── policies/                       # Strict-TS Policy/Action engine + ConsultationPolicy + tests
+    ├── schemas/                        # Zod v4 runtime validation schemas
+    └── http.ts                         # Centralized error -> HTTP status mapping
+supabase/
+├── config.jsonc                        # Local Supabase stack configuration
+├── migrations/                         # Forward-only SQL migrations (schema, triggers, RLS)
+└── seed.sql                            # Deterministic local development fixtures
+docs/adr/                               # Architectural Decision Records (001–004)
+```
+
+---
+
+## REST API Reference
+
+All endpoints require an authenticated session cookie (otherwise returning `401 Unauthorized` JSON).
+
+| Method | Endpoint | Allowed Role | Description | Key Status Codes |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/me` | Student, Admin | Returns normalized `{ actor: { id, email, role } }` | `200`, `401` |
+| `GET` | `/api/consultations` | Student | Lists authenticated student's own consultations | `200`, `401` |
+| `POST` | `/api/consultations` | Student | Books a consultation (`firstName`, `lastName`, `reason`, `scheduledAt`) | `201`, `400`, `401`, `403` |
+| `PATCH` | `/api/consultations/[id]` | Student (owner) | `{ action: "toggle_complete" \| "reschedule" \| "cancel", scheduledAt? }` | `200`, `400`, `401`, `403`, `404`, `409` |
+| `GET` | `/api/admin/consultations` | Admin | Lists all consultations across all students with account email | `200`, `401`, `403` |
+
+---
+
+## Architectural Decision Records (ADRs)
+
+Detailed rationales and trade-offs are documented in `docs/adr/`:
+
+- **[ADR 001 — Swappable Auth Verifier over Supabase Auth](./docs/adr/001-auth-adapter-and-supabase.md):** Isolates `supabase.auth.getUser()` behind an `AuthVerifier` interface so Student CIAM and Staff Workforce SSO (or an API Gateway) can be swapped/composed without changing routes or policies.
+- **[ADR 002 — Defense-in-Depth RBAC (Policy Engine + RLS)](./docs/adr/002-rbac-policy-engine-and-rls.md):** Combines a Pundit-style TypeScript `Policy`/`Action` layer (`403 PermissionDenied` vs `409 InvariantFailed`) with PostgreSQL RLS (`is_admin()` `SECURITY DEFINER`, no self-escalation, no hard deletes).
+- **[ADR 003 — REST API Routes & Zod Validation over Server Actions](./docs/adr/003-api-routes-over-server-actions.md):** Uses explicit Route Handlers, runtime Zod v4 schemas, centralized HTTP error mapping, and `/api/*` proxy exemption.
+- **[ADR 004 — Consultation Lifecycle, Schema & Seed Strategy](./docs/adr/004-consultation-lifecycle-and-schema.md):** Covers `profiles.email` mirroring for PostgREST joins, soft-cancel with DB check constraint, composite indexing, and deterministic seed UUIDs.
+
+---
+
+## Key Assumptions & Justifications
+
+- **Soft-cancel over hard delete:** Cancelling sets `status = 'cancelled'` and `cancelled_at = now()` so administrators retain full audit visibility and students can see their cancellation history.
+- **State transition invariants:**
+  - Only `scheduled` consultations can be rescheduled (and only to a future datetime).
+  - `cancelled` consultations cannot be toggled between complete/incomplete or re-cancelled.
+  - `scheduled` and `completed` consultations can be toggled back and forth.
+- **Role separation:** Admins are strictly read-only (`ConsultationPolicy` denies `create`/`toggleComplete`/`reschedule`/`cancel` for admins) and are routed to `/admin`, while students are routed to `/dashboard`.
+- **No self-escalation:** Every new signup receives `role = 'student'` via database trigger, and `public.profiles` exposes no client-writable `UPDATE` RLS policy.
+
+---
+
+## What I Would Improve With More Time
+
+1. **Integration & E2E tests:** Add API integration tests against local Supabase (verifying RLS enforcement directly) and Playwright E2E tests for Student and Admin journeys.
+2. **Email sync trigger:** Add an `AFTER UPDATE OF email ON auth.users` trigger so `public.profiles.email` stays synchronized if email-change flows are enabled.
+3. **Pagination & server-side filtering:** Add cursor-based pagination and server-side search/status filtering on `GET /api/admin/consultations` to scale cleanly to tens of thousands of bookings.
+4. **Dual-IdP / Workforce SSO:** Compose `AuthVerifier` so internal staff/admins authenticate via Google Workspace / Microsoft Entra ID while students continue using CIAM.
+5. **Rate limiting & observability:** Add edge rate limiting on booking/auth endpoints and structured request logging with correlation IDs.
