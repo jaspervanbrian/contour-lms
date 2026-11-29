@@ -74,8 +74,10 @@ New users who sign up through `/auth/sign-up` are automatically provisioned as `
 ## Verification Commands
 
 ```bash
+bun run lint        # Run oxlint across the codebase
 bun test            # Run ConsultationPolicy unit tests
 bunx tsc --noEmit   # Strict TypeScript type-check
+bun run test:e2e    # Run Playwright E2E suite (Auth, Student CRUD, RBAC, Admin)
 bun run build       # Production Next.js build
 ```
 
@@ -155,7 +157,7 @@ Detailed rationales and trade-offs are documented in `docs/adr/`:
 
 ## What I Would Improve With More Time
 
-1. **Integration & E2E tests:** Add API integration tests against local Supabase (verifying RLS enforcement directly) and Playwright E2E tests for Student and Admin journeys.
+1. **Direct DB/RLS integration tests:** Add automated tests querying PostgREST directly against local Supabase to assert RLS boundaries independently of our policy unit tests and Playwright E2E suite.
 2. **Email sync trigger:** Add an `AFTER UPDATE OF email ON auth.users` trigger so `public.profiles.email` stays synchronized if email-change flows are enabled.
 3. **Pagination & server-side filtering:** Add cursor-based pagination and server-side search/status filtering on `GET /api/admin/consultations` to scale cleanly to tens of thousands of bookings.
 4. **Dual-IdP / Workforce SSO:** Compose `AuthVerifier` so internal staff/admins authenticate via Google Workspace / Microsoft Entra ID while students continue using CIAM.
