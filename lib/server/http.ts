@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { ZodError, type z } from "zod";
 import { UnauthenticatedError } from "@/lib/server/auth";
 import { InvariantFailed, PermissionDenied } from "@/lib/server/policies/policy";
@@ -32,6 +33,8 @@ export async function parseJsonBody<T extends z.ZodType>(
 }
 
 export function handleApiError(error: unknown): NextResponse {
+  unstable_rethrow(error);
+
   if (error instanceof UnauthenticatedError) {
     return NextResponse.json({ error: error.message }, { status: 401 });
   }
